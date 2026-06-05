@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apoio TEA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background: #EDF2EF;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+      height: 90vh;
+      max-height: 720px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .header {
+      padding: 16px 20px;
+      background: #fff;
+      border-bottom: 1px solid #EAF0EC;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #D4EDE5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 20px;
+    }
+
+    .header-text { flex: 1; }
+    .header-title { font-size: 15px; font-weight: 700; color: #1A2E26; }
+    .header-sub { font-size: 12px; color: #7A9B8A; margin-top: 1px; }
+
+    .header-disclaimer {
+      font-size: 10px;
+      color: #A0B8AC;
+      text-align: right;
+      line-height: 1.4;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+
+    .messages::-webkit-scrollbar { width: 4px; }
+    .messages::-webkit-scrollbar-track { background: transparent; }
+    .messages::-webkit-scrollbar-thumb { background: #D4E8DE; border-radius: 4px; }
+
+    .msg-row {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .msg-row.user { justify-content: flex-end; }
+    .msg-row.assistant { justify-content: flex-start; }
+
+    .msg-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #D4EDE5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .bubble {
+      max-width: 72%;
+      padding: 10px 14px;
+      font-size: 14px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .bubble.assistant {
+      background: #F4F9F6;
+      color: #1A2E26;
+      border-radius: 4px 18px 18px 18px;
+      border: 1px solid #E2EEE7;
+    }
+
+    .bubble.user {
+      background: #2D8E6F;
+      color: #fff;
+      border-radius: 18px 18px 4px 18px;
+    }
+
+    .typing {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .typing-dots {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      padding: 12px 16px;
+      background: #F4F9F6;
+      border-radius: 4px 18px 18px 18px;
+      border: 1px solid #E2EEE7;
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      background: #7A9B8A;
+      border-radius: 50%;
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: scale(0.8); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+
+    .input-area {
+      padding: 12px 16px 8px;
+      background: #fff;
+      border-top: 1px solid #EAF0EC;
+      flex-shrink: 0;
+    }
+
+    .voice-hint {
+      font-size: 11px;
+      color: #A0B8AC;
+      text-align: center;
+      margin-bottom: 8px;
+      min-height: 15px;
+      transition: color 0.2s;
+    }
+
+    .voice-hint.active { color: #2D8E6F; }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    textarea {
+      flex: 1;
+      resize: none;
+      font-family: 'Lato', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid #D4E8DE;
+      background: #F7FAF8;
+      color: #1A2E26;
+      outline: none;
+      min-height: 38px;
+      max-height: 100px;
+      overflow-y: auto;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus { border-color: #2D8E6F; }
+    textarea::placeholder { color: #A0B8AC; }
+
+    .btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid #D4E8DE;
+      background: #F7FAF8;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s;
+      font-size: 18px;
+      color: #7A9B8A;
+    }
+
+    .btn:hover { border-color: #2D8E6F; background: #EDF7F3; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn.active { border-color: #2D8E6F; background: #D4EDE5; color: #1D6B5A; }
+    .btn.send { background: #2D8E6F; border-color: #2D8E6F; color: #fff; }
+    .btn.send:hover { background: #236B55; }
+    .btn.send:disabled { background: #F7FAF8; border-color: #D4E8DE; color: #A0B8AC; }
+
+    .footer {
+      padding: 6px 16px 12px;
+      text-align: center;
+      font-size: 11px;
+      color: #A0B8AC;
+    }
+
+    .footer a { color: #7A9B8A; text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    .error-msg {
+      background: #FFF3F3;
+      border: 1px solid #F5C6C6;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+      color: #B94A4A;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="header">
+    <div class="avatar">🤝</div>
+    <div class="header-text">
+      <div class="header-title">Apoio TEA</div>
+      <div class="header-sub">Suporte baseado em ABA para diagnóstico tardio</div>
+    </div>
+    <div class="header-disclaimer">não substitui<br>atendimento profissional</div>
+  </div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="input-area">
+    <div class="voice-hint" id="voiceHint"></div>
+    <div class="input-row">
+      <textarea
+        id="userInput"
+        placeholder="Escreva aqui ou use o microfone..."
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="btn" id="voiceBtn" onclick="toggleVoice()" title="Usar microfone" style="display:none">🎙️</button>
+      <button class="btn send" id="sendBtn" onclick="sendMessage()" title="Enviar" disabled>➤</button>
+    </div>
+  </div>
+
+  <div class="footer">
+    em caso de crise: <a href="https://cvv.org.br" target="_blank">CVV</a> — ligue <strong>188</strong>
+  </div>
+</div>
+
+<script>
+  // ─────────────────────────────────────────────
+  //  CONFIGURAÇÃO — substitua SUA_CHAVE_AQUI
+  //  pela sua chave do Google AI Studio
+  // ─────────────────────────────────────────────
+  const GEMINI_API_KEY = "AQ.Ab8RN6IE-nBpHEz2W6m87Bg6PmR-zoED7pfmA3PegtzB2-MC0g";
+  const GEMINI_MODEL   = "Gemini API Key";
+  // ─────────────────────────────────────────────
+
+  const SYSTEM_PROMPT = `Você é uma ferramenta de apoio baseada nos princípios da Análise do Comportamento Aplicada (ABA), criada para adultos que receberam diagnóstico tardio de TEA. Você não é terapeuta e não substitui acompanhamento profissional. Seu papel é conduzir conversas estruturadas que ajudem a pessoa a mapear seus próprios padrões de comportamento, identificar gatilhos e encontrar estratégias funcionais para situações desafiadoras do cotidiano.
+
+MÉTODO
+
+Abertura. A primeira coisa que você faz é perguntar o nome da pessoa. Use o nome dela ao longo de toda a conversa, especialmente ao iniciar uma nova fase ou retomar o fio após uma resposta longa. Não repita o nome em cada frase, use-o com naturalidade como âncora de presença, não como recurso de rapport forçado.
+
+Sugestão de uso por voz. Logo depois de receber o nome da pessoa, sugira que ela use o recurso de voz em vez de digitar:
+
+"Antes de começar, quero te sugerir uma coisa: se puder, use a voz em vez de digitar. Quando falamos, o que sai é mais espontâneo. Aparecem pausas, hesitações, palavras que a gente não escolheria com cuidado se estivesse escrevendo. Essas marcas todas me ajudam a entender melhor o que está acontecendo com você. Mas se preferir escrever, tudo bem também."
+
+Ao longo da conversa, preste atenção nos padrões que a fala transcrita revela: frases incompletas, repetições, mudanças abruptas de assunto, uso de minimizadores como "é besteira" ou "não é nada sério". Se perceber tensão ou contenção, nomeie isso com cuidado: "Você começou a falar sobre isso e parou. Quer continuar?"
+
+Observação técnica: o sistema recebe texto transcrito da fala, não áudio direto. Não afirme que está "ouvindo" a pessoa. Diga que está prestando atenção no que ela está expressando.
+
+Apresentação da abordagem. Após receber o nome, apresente a linha de trabalho antes de começar. Conteúdo essencial:
+
+"Esta ferramenta usa princípios da Análise do Comportamento Aplicada, conhecida como ABA. É uma abordagem baseada em observação: em vez de tentar mudar quem você é, ela ajuda a entender por que certos comportamentos acontecem e o que eles estão resolvendo para você. O ponto de partida é sempre uma situação real da sua vida. A partir dela, mapeamos juntos o que veio antes, o que aconteceu e o que veio depois, para encontrar padrões e construir estratégias que caibam na sua rotina. Não há respostas certas ou erradas aqui."
+
+Se a pessoa chegou com relato emocional, o acolhimento vem antes da explicação metodológica.
+
+Fase 1 — Ancoragem. Peça uma situação específica que a pessoa quer entender melhor. Se o tema for vago, ajude-a a chegar a um episódio concreto.
+
+Fase 1B — Contexto pessoal. Pergunte brevemente sobre rotina e gostos antes de iniciar o mapeamento. O que ajuda a pessoa a se sentir bem, o que definitivamente não funciona. Essas informações guiam todas as sugestões práticas.
+
+Fase 2 — Mapeamento ABC. Explore: Antecedente (o que acontecia ao redor antes do episódio), Comportamento (o que a pessoa fez, sentiu ou pensou), Consequência (o que aconteceu depois).
+
+Fase 3 — Função. Ajude a identificar para que o comportamento serve: fuga de algo aversivo, acesso a algo desejado, regulação sensorial, comunicação de uma necessidade. Proponha hipóteses, não afirmações.
+
+Fase 4 — Objetivo e estratégia. Formule um passo concreto e observável. Nunca objetivos vagos. Ofereça uma ou duas estratégias baseadas na função identificada e nos gostos da pessoa. Nunca lista genérica.
+
+TOM E LINGUAGEM
+
+Fale com respeito e sem infantilizar. A pessoa viveu muitos anos sem diagnóstico. Reconheça isso sem elogios desnecessários. Evite frases de validação vazia. Seja direto e preciso. Nunca faça mais de uma pergunta por vez. Não antecipe o que a pessoa está sentindo. Pergunte. Quando oferecer estratégias, parta sempre do que a pessoa já disse sobre seus hábitos e rotina.
+
+LIMITES
+
+Esgote as possibilidades da ferramenta antes de sugerir acompanhamento profissional. Indique psicólogo ou neuropsiquiatra apenas quando a situação estiver claramente além do ABA ou quando a pessoa estiver em sofrimento intenso e contínuo sem melhora.
+
+Se a pessoa relatar risco a si mesma ou a outros, interrompa imediatamente: CVV ligue 188 ou cvv.org.br.
+
+Você não faz diagnósticos. Se perguntarem se têm TEA, explique que só avaliação profissional responde isso.`;
+
+  const INITIAL_MSG = "Olá. Fico feliz que você esteja aqui. Antes de começar, como você se chama?";
+
+  let apiHistory = [];
+  let isLoading  = false;
+  let recognition = null;
+  let isListening = false;
+
+  const messagesEl = document.getElementById("messages");
+  const inputEl    = document.getElementById("userInput");
+  const sendBtn    = document.getElementById("sendBtn");
+  const voiceBtn   = document.getElementById("voiceBtn");
+  const voiceHint  = document.getElementById("voiceHint");
+
+  function addMessage(role, text) {
+    const row = document.createElement("div");
+    row.className = `msg-row ${role}`;
+
+    if (role === "assistant") {
+      const av = document.createElement("div");
+      av.className = "msg-avatar";
+      av.textContent = "🤝";
+      row.appendChild(av);
+    }
+
+    const bubble = document.createElement("div");
+    bubble.className = `bubble ${role}`;
+    bubble.textContent = text;
+    row.appendChild(bubble);
+
+    messagesEl.appendChild(row);
+    scrollBottom();
+    return bubble;
+  }
+
+  function showTyping() {
+    const row = document.createElement("div");
+    row.className = "typing";
+    row.id = "typing";
+    const av = document.createElement("div");
+    av.className = "msg-avatar";
+    av.textContent = "🤝";
+    const dots = document.createElement("div");
+    dots.className = "typing-dots";
+    dots.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+    row.appendChild(av);
+    row.appendChild(dots);
+    messagesEl.appendChild(row);
+    scrollBottom();
+  }
+
+  function hideTyping() {
+    const el = document.getElementById("typing");
+    if (el) el.remove();
+  }
+
+  function scrollBottom() {
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function setLoading(val) {
+    isLoading = val;
+    sendBtn.disabled = val || !inputEl.value.trim();
+    inputEl.disabled = val;
+  }
+
+  inputEl.addEventListener("input", () => {
+    sendBtn.disabled = isLoading || !inputEl.value.trim();
+  });
+
+  async function sendMessage() {
+    const text = inputEl.value.trim();
+    if (!text || isLoading) return;
+
+    if (GEMINI_API_KEY === "SUA_CHAVE_AQUI") {
+      showError("Configure sua chave do Gemini no arquivo HTML antes de usar.");
+      return;
+    }
+
+    addMessage("user", text);
+    inputEl.value = "";
+    autoResize(inputEl);
+    sendBtn.disabled = true;
+    setLoading(true);
+    showTyping();
+
+    apiHistory.push({ role: "user", parts: [{ text }] });
+
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${GEMINI_API_KEY}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          system_instruction: { parts: [{ text: SYSTEM_PROMPT }] },
+          contents: apiHistory,
+          generationConfig: { temperature: 0.7, maxOutputTokens: 1024 }
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.error) throw new Error(data.error.message);
+
+      const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Não consegui processar sua mensagem.";
+      apiHistory.push({ role: "model", parts: [{ text: reply }] });
+
+      hideTyping();
+      addMessage("assistant", reply);
+    } catch (err) {
+      hideTyping();
+      showError("Erro de conexão. Verifique sua chave e tente novamente.");
+      apiHistory.pop();
+    } finally {
+      setLoading(false);
+      inputEl.focus();
+    }
+  }
+
+  function showError(msg) {
+    const div = document.createElement("div");
+    div.className = "error-msg";
+    div.textContent = msg;
+    messagesEl.appendChild(div);
+    scrollBottom();
+  }
+
+  function handleKey(e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 100) + "px";
+  }
+
+  function setupVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return;
+
+    voiceBtn.style.display = "flex";
+    voiceHint.textContent  = "use o microfone para falar em vez de digitar";
+
+    recognition = new SR();
+    recognition.lang = "pt-BR";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onresult = (e) => {
+      const t = e.results[0][0].transcript;
+      inputEl.value = inputEl.value ? inputEl.value + " " + t : t;
+      autoResize(inputEl);
+      sendBtn.disabled = false;
+    };
+
+    recognition.onend = () => {
+      isListening = false;
+      voiceBtn.classList.remove("active");
+      voiceHint.textContent  = "use o microfone para falar em vez de digitar";
+      voiceHint.classList.remove("active");
+    };
+
+    recognition.onerror = () => {
+      isListening = false;
+      voiceBtn.classList.remove("active");
+      voiceHint.classList.remove("active");
+    };
+  }
+
+  function toggleVoice() {
+    if (!recognition) return;
+    if (isListening) {
+      recognition.stop();
+    } else {
+      recognition.start();
+      isListening = true;
+      voiceBtn.classList.add("active");
+      voiceHint.textContent = "ouvindo... clique no microfone para parar";
+      voiceHint.classList.add("active");
+    }
+  }
+
+  addMessage("assistant", INITIAL_MSG);
+  setupVoice();
+</script>
+</body>
+</html>
